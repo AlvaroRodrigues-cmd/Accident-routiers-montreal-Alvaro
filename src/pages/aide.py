@@ -93,10 +93,12 @@ class Aide(ctk.CTkFrame):
         "Sélectionnez une année et un type de victime dans les menu déroulant. Chaque barre représente le nombre de victime dans un mois de l'année sélectionnée.",
         ["barres.png"])
 
-        # ajouter_section("6. Carte thermique", "aaa", [])
+        ajouter_section("6. Carte thermique", "La carte thermique permet de visualiser la fréquence des collisions routières selon les journées de la semaine et les heures de la journée.\n\n"
+        "Sélectionnez une année, un mois et un type de victime dans les menus déroulants. Les différentes couleurs représentent la fréquence des collisions pour chaque combinaison de journée et d'heure. Plus la couleur est intense, plus le nombre de collisions ou de victimes est élevé.",
+        ["carte_thermique.png"])
 
-        ajouter_section("7. Exporter les données en CSV", "L'objectif de cette fonctionnalité est de permettre l'enregistrement des données représentées dans le graphique.\n\n"
-        "Vous pouvez utiliser le menu « Fichier », sélectionner l'option Sauvegarder Données, puis choisir le nom et l'emplacement du fichier CSV.",
+        ajouter_section("7. Exporter les données en CSV (ou en JSON)", "L'objectif de cette fonctionnalité est de permettre l'enregistrement des données représentées dans le graphique.\n\n"
+        "Vous pouvez utiliser le menu « Fichier », sélectionner l'option Sauvegarder Données (csv) (ou (json)), puis choisir le nom et l'emplacement du fichier de données.",
         ["export_csv1.png","export_csv2.png"])
 
         ajouter_section("8. Enregistrer un graphique en PNG", "Une fonctionnalité d'exportation permet de sauvegarder le graphique affiché sous forme d'image PNG.\n\n"
