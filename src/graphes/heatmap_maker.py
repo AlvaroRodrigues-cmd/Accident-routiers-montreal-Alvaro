@@ -1,5 +1,6 @@
 import customtkinter as ctk
 import pandas as pd
+import constants
 
 from matplotlib.figure import Figure
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
@@ -27,6 +28,7 @@ class HeatMapMaker(ctk.CTkFrame):
     def create_heatmap(self, pivot_table, params):
         # Effacer ancien carte thermique.
         self.ax.clear()
+        self.ax.axis("on")
 
         # Créer la carte thermique à partir des données.
         im = self.ax.imshow(pivot_table.values, cmap="YlOrRd", aspect="auto")
@@ -36,13 +38,7 @@ class HeatMapMaker(ctk.CTkFrame):
         self.ax.set_xticklabels(range(24))
 
         # Définir les jours sur l'axe vertical
-        self.ax.set_yticks(
-            range(7),
-            labels=[
-                "Lundi", "Mardi", "Mercredi",
-                "Jeudi", "Vendredi", "Samedi", "Dimanche"
-            ]
-        )
+        self.ax.set_yticks(range(7), labels=constants.JOURNEES)
 
         # Ajouter les titres des axes.
         self.ax.set_xlabel("Heure")
@@ -51,7 +47,14 @@ class HeatMapMaker(ctk.CTkFrame):
         # Ajouter le titre du graphique.
         self.ax.set_title(f"{params[0]} par jour et par heure au mois de {params[1]} en {params[2]}")
 
-        # Créer la barre de couleurs une seule fois
+        # Appeler la fonction pour créer la barre de couleurs.
+        self.create_colorbar(im)
+
+        # Actualiser le graphique.
+        self.canvas.draw_idle()
+
+    def create_colorbar(self, im):
+        # Créer la barre de couleurs une seule fois.
         if self.colorbar is None:
             self.colorbar = self.figure.colorbar(
                 im,
@@ -60,32 +63,16 @@ class HeatMapMaker(ctk.CTkFrame):
             )
             self.colorbar.set_label("Fréquence des collisions")
         else:
-            # Actualiser la barre de couleurs existante
+            # Actualiser la barre de couleurs existante.
             self.colorbar.update_normal(im)
-
-        # Actualiser le graphique.
-        self.canvas.draw_idle()
 
     def update_heatmap(self, annee, mois, type_victimes, texte_stats):
         # Si les données ne sont pas chargées, arrêter l'éxecution.
         if self.handler.df.empty:
             return
 
-        # Dictionnaire associant les mois à leur numéro.
-        mois_dict = {
-            "Janvier": 1,
-            "Février": 2,
-            "Mars": 3,
-            "Avril": 4,
-            "Mai": 5,
-            "Juin": 6,
-            "Juillet": 7,
-            "Août": 8,
-            "Septembre": 9,
-            "Octobre": 10,
-            "Novembre": 11,
-            "Décembre": 12
-        }
+        # Prendre l'indice du mois.
+        mois_index = constants.MOIS.index(mois) + 1
 
         # Copier le DataFrame.
         resultat = self.handler.df.copy()
@@ -93,24 +80,21 @@ class HeatMapMaker(ctk.CTkFrame):
         # Garder seulement les accidents de l'année sélectionnée
         resultat = resultat[resultat["AN"] == int(annee)]
 
+        # Calculer le total pour l'année complète.
+        if type_victimes == "Nombre de collisions":
+            t_annee = len(resultat)
+        else:
+            t_annee = resultat[constants.TYPE_VICTIMES[type_victimes]].sum()
+
+        self.total_annee = t_annee
+
         # Transformer la date de l'accident en datetime.
         # Ensuite filtrer le DataFrame par mois.
         resultat["DT_ACCDN"] = pd.to_datetime(resultat["DT_ACCDN"]) 
-        resultat = resultat[resultat["DT_ACCDN"].dt.month == mois_dict[mois]]
+        resultat = resultat[resultat["DT_ACCDN"].dt.month == mois_index]
 
         # Extraire l'heure de chaque accident
         resultat["HEURE"] = pd.to_numeric(resultat["HEURE_ACCDN"].str[:2], errors="coerce")
-
-        # Dico d'équivalence pour les noms de colonnes du DataFrame.
-        colonnes = {
-            "Nombre de morts": "NB_MORTS",
-            "Nombre de blessés graves": "NB_BLESSES_GRAVES",
-            "Nombre de blessés légers": "NB_BLESSES_LEGERS",
-            "Nombre total de victimes": "NB_VICTIMES_TOTAL",
-            "Nombre de victimes piétons": "NB_VICTIMES_PIETON",
-            "Nombre de victimes moto": "NB_VICTIMES_MOTO",
-            "Nombre de victimes vélo": "NB_VICTIMES_VELO"
-        }
 
         # Déterminer la valeur à utiliser selon le choix de l'utilisateur.
         if type_victimes == "Nombre de collisions":
@@ -118,7 +102,7 @@ class HeatMapMaker(ctk.CTkFrame):
             resultat["VALEUR"] = 1
         else:
             # Récupérer la colonne correspondant au type sélectionné.
-            resultat["VALEUR"] = resultat[colonnes[type_victimes]]
+            resultat["VALEUR"] = resultat[constants.TYPE_VICTIMES[type_victimes]]
 
         # Créer un tableau croisé dynamique.
         # Les lignes représentent les jours.
@@ -139,13 +123,9 @@ class HeatMapMaker(ctk.CTkFrame):
         # S'assurer que les 7 jours et les 24 heures sont présents.
         df_pivot = df_pivot.reindex(index=jours, columns=range(24), fill_value=0)
 
-        # Nouveau texte de statistiques.
-        texte = ("Total mois: \n\n"
-                 "Total année: \n\n"
-                 "Journée(s) record: ")
-
         # Réinitialiser le graphique.
         self.create_heatmap(df_pivot, (type_victimes, mois, annee))
+        self.update_texte_stats(texte_stats, df_pivot)
 
         # Préparer les données pour l'exportation CSV
         self.handler.df_resultats = df_pivot.reset_index()
@@ -153,6 +133,42 @@ class HeatMapMaker(ctk.CTkFrame):
         # Préparer le graphique pour l'exportation PNG.
         self.handler.graph_resultat = self.figure
 
+    def update_texte_stats(self, texte_stats, pivot_table):
+        # Calculer le total du mois.
+        total_mois = pivot_table.values.sum()
+
+        # Calculer le total pour chaque journée.
+        total_jours = pivot_table.sum(axis=1)
+
+        # Trouver la journée la plus chargée.
+        jour_record = total_jours.idxmax()
+        valeur_jour_record = total_jours.max()
+
+        # Convertisseur pour le noms de journées. Ex. VE => Vendredi.
+        conv_journee = {journee.upper()[:2]: journee for journee in constants.JOURNEES}
+
+        # Calculer le total pour chaque heure.
+        total_heures = pivot_table.sum(axis=0)
+
+        # Trouver l'heure de pointe.
+        heure_record = total_heures.idxmax()
+        valeur_heure_record = total_heures.max()
+
+        # Trouver la combinaison jour/heure avec le plus de collisions.
+        jour_rc, heure_rc = divmod(
+            pivot_table.values.argmax(),
+            pivot_table.shape[1]
+        )
+
+        valeur_record = pivot_table.values.max()
+
+        # Nouveau texte de statistiques.
+        texte = (f"Total du mois: {total_mois}\n\n"
+                f"Total de l'année: {self.total_annee}\n\n"
+                f"Journée la plus chargée: {conv_journee[jour_record]} ({valeur_jour_record})\n\n"
+                f"Heure la plus chargée: {heure_record}h00 ({valeur_heure_record})\n\n"
+                f"Jour et heure record: {constants.JOURNEES[jour_rc]} à {heure_rc}h00 ({valeur_record})\n\n")
+                
         # Changer le texte de statistiques.
         texte_stats.configure(text=texte)
 

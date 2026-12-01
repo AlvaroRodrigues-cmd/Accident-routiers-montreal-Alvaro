@@ -1,5 +1,6 @@
 import customtkinter as ctk
 import tkinter as tk
+import constants
 
 from graphes.graph_maker import GraphMaker
 
@@ -18,8 +19,7 @@ class Graphique(ctk.CTkFrame):
         self.graph.place(relx=0.6, rely=0.35, anchor="center", relwidth=0.75, relheight=0.7)
 
         # Liste des statistiques disponibles
-        options = ["Nombre de collisions", "Nombre de morts", "Nombre de blessés graves", "Nombre de blessés légers",
-        "Nombre total de victimes", "Nombre de victimes piétons", "Nombre de victimes moto", "Nombre de victimes vélo"]
+        options = ["Nombre de collisions"] + list(constants.TYPE_VICTIMES.keys())
 
         # Variable pour le choix de la statistique
         self.selection = tk.StringVar(value=options[0])

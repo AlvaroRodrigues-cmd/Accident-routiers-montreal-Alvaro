@@ -237,7 +237,8 @@ class MainApplication(ctk.CTk):
         #File menu
         file_menu = tk.Menu(menu, tearoff=0)
         menu.add_cascade(label="Fichier", menu=file_menu)
-        file_menu.add_command(label="Sauvegarder Données", command=self.handler.sauvegarder_donnees)
+        file_menu.add_command(label="Sauvegarder Données (csv)", command=self.handler.sauvegarder_donnees)
+        file_menu.add_command(label="Sauvegarder Données (json)", command=self.handler.sauvegarder_donnees_json)
         file_menu.add_command(label="Sauvegarder Graphique", command=self.handler.sauvegarder_graphique)
         file_menu.add_command(label="Charger", command=self.charger_et_actualiser)
 
