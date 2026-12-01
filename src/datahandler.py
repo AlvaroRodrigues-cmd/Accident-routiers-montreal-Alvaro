@@ -64,7 +64,7 @@ class DataHandler():
     def sauvegarder_fichier(self, file_type):
         """Sauvegarder des fichiers."""
 
-        if file_type == "csv" and self.df_resultats.empty:
+        if (file_type == "csv" or file_type == "json") and self.df_resultats.empty:
             messagebox.showwarning("Alerte", "Aucune donnée à exporter.")
             return
 
@@ -112,7 +112,7 @@ class DataHandler():
             messagebox.showerror("Erreur", str(erreur))
 
     def sauvegarder_donnees(self):
-        """Sauvegarder des données en fichiers .csv."""
+        """Sauvegarder les données en fichier .csv."""
 
         # Sauvegarder les donnees du dataframe dans un fichier csv.
         self.sauvegarder_avec_gestion_erreur(lambda path: self.df_resultats.to_csv(path, index=False), "csv", "Données enregistrées!")
@@ -122,6 +122,12 @@ class DataHandler():
 
         # Sauvegarder un image du graphique en ficher png.
         self.sauvegarder_avec_gestion_erreur(lambda path: self.graph_resultat.savefig(path), "png", "Graphique enregistrée!")
+
+    def sauvegarder_donnees_json(self):
+        """Sauvegarder les données en fichier .json"""
+
+        # Sauvegarder les donnees du dataframe dans un fichier json.
+        self.sauvegarder_avec_gestion_erreur(lambda path: self.df_resultats.to_json(path, index=False), "json", "Données enregistrées!")
 
     def resource_path(self, relative_path):
         try:
