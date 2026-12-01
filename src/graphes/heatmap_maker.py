@@ -2,6 +2,7 @@ import customtkinter as ctk
 import pandas as pd
 import constants
 
+from tkinter import messagebox
 from matplotlib.figure import Figure
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 
@@ -103,6 +104,14 @@ class HeatMapMaker(ctk.CTkFrame):
         else:
             # Récupérer la colonne correspondant au type sélectionné.
             resultat["VALEUR"] = resultat[constants.TYPE_VICTIMES[type_victimes]]
+
+        # Vérifier si le DataFrame est vide ou si toutes les valeurs sont égales à zéro.
+        if resultat.empty or resultat["VALEUR"].sum() == 0:
+            messagebox.showwarning(
+                "Aucune donnée disponible",
+                f"Aucun résultat pour « {type_victimes} » en {mois} {annee}.\n\n"
+                "Veuillez sélectionner une autre période ou un autre type de données."
+            )
 
         # Créer un tableau croisé dynamique.
         # Les lignes représentent les jours.
