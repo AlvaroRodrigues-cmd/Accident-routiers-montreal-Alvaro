@@ -1,5 +1,6 @@
 import customtkinter as ctk
 import tkinter as tk
+import constants
 
 from graphes.bar_maker import BarMaker
 
@@ -19,9 +20,8 @@ class Barres(ctk.CTkFrame):
         self.barres_graphe.place(relx=0.6, rely=barres_y, anchor="center", relwidth=0.75, relheight=0.7)
 
         # Options pout les dropdowns.
-        options_annees = ["2012","2013","2014","2015","2016","2017","2018","2019","2020","2021"]
-        options_type = ["Tout","Nombre de morts", "Nombre de blessés graves", "Nombre de blessés légers",
-                "Nombre total de victimes", "Nombre de victimes piétons", "Nombre de victimes moto", "Nombre de victimes vélo"]
+        options_annees = constants.get_year_list(2012, 2021)
+        options_type = ["Tout"] + list(constants.TYPE_VICTIMES.keys())
 
         # Conversion de string à tk.StringVar des options.
         self.selection_annees_bar = tk.StringVar(value = options_annees[0])
