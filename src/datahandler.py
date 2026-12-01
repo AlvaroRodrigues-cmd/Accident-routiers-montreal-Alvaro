@@ -127,7 +127,7 @@ class DataHandler():
         """Sauvegarder les données en fichier .json"""
 
         # Sauvegarder les donnees du dataframe dans un fichier json.
-        self.sauvegarder_avec_gestion_erreur(lambda path: self.df_resultats.to_json(path, index=False), "json", "Données enregistrées!")
+        self.sauvegarder_avec_gestion_erreur(lambda path: self.df_resultats.to_json(path, orient="records", indent=4, force_ascii=False, index=False), "json", "Données enregistrées!")
 
     def resource_path(self, relative_path):
         try:

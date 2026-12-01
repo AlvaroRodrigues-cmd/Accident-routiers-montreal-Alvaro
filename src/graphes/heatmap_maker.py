@@ -109,8 +109,7 @@ class HeatMapMaker(ctk.CTkFrame):
         if resultat.empty or resultat["VALEUR"].sum() == 0:
             messagebox.showwarning(
                 "Aucune donnée disponible",
-                f"Aucune donnée n'a été trouvée pour « {type_victimes} » "
-                f"durant le mois de {mois} {annee}.\n\n"
+                f"Aucun résultat pour « {type_victimes} » en {mois} {annee}.\n\n"
                 "Veuillez sélectionner une autre période ou un autre type de données."
             )
 
