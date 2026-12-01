@@ -1,5 +1,6 @@
 import customtkinter as ctk
 import tkinter as tk
+import constants
 
 from graphes.pie_maker import PieMaker
 
@@ -18,7 +19,7 @@ class Circulaire(ctk.CTkFrame):
         self.pie_graph.place(relx=0.6, rely=0.35, anchor="center", relwidth=0.75, relheight=0.7)
 
         # Options disponibles pour le menu dropdown.
-        options_annees = ["2012","2013","2014","2015","2016","2017","2018","2019","2020","2021"]
+        options_annees = constants.get_year_list(2012, 2021)
         self.selection_annees = tk.StringVar(value = options_annees[0])
         
         # Créer bouton dropdown.

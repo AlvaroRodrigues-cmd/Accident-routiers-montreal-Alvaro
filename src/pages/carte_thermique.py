@@ -1,5 +1,6 @@
 import customtkinter as ctk
 import tkinter as tk
+import constants
 
 from graphes.heatmap_maker import HeatMapMaker
 
@@ -19,10 +20,9 @@ class CarteThermique(ctk.CTkFrame):
         self.carte.place(relx=0.6, rely=carte_y, anchor="center", relwidth=0.75, relheight=0.7)
 
         # Liste des statistiques disponibles.
-        options_annees = ["2012", "2013", "2014", "2015", "2016", "2017", "2018", "2019", "2020", "2021"]
-        options_mois = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"]
-        options_type = ["Nombre de collisions", "Nombre de morts", "Nombre de blessés graves", "Nombre de blessés légers",
-                        "Nombre total de victimes", "Nombre de victimes piétons", "Nombre de victimes moto", "Nombre de victimes vélo"]
+        options_annees = constants.get_year_list(2012, 2021)
+        options_mois = constants.MOIS
+        options_type = ["Nombre de collisions"] + list(constants.TYPE_VICTIMES)
 
         # Variable pour le choix de la statistique.
         self.selection_annee = tk.StringVar(value=options_annees[0])
@@ -58,7 +58,7 @@ class CarteThermique(ctk.CTkFrame):
 
         # Encadré des statistiques
         self.stats_frame = ctk.CTkFrame(self, fg_color="white", border_width=1, border_color="#D9DEE5", corner_radius=12)
-        self.stats_frame.place(relx=0.025, rely=0.65, anchor="nw", relwidth=0.30, relheight=0.31)
+        self.stats_frame.place(relx=0.025, rely=0.65, anchor="nw", relwidth=0.28, relheight=0.31)
 
         # Titre de l'encadré
         self.titre_stats = ctk.CTkLabel(self.stats_frame, text="Résumé statistique", font=("Arial", 16, "bold"), text_color="black")
