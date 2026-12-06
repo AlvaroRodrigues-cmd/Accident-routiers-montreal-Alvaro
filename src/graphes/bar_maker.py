@@ -1,5 +1,6 @@
 import customtkinter as ctk
 import pandas as pd
+import constants
 
 from matplotlib.figure import Figure
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
@@ -7,27 +8,34 @@ from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 class BarMaker(ctk.CTkFrame):
     def __init__(self, master, handler):
         super().__init__(master)
-        # Création de la figure
-        self.figure = Figure(figsize=(7, 4))
-
-        # Création des axes du graphique
-        self.ax = self.figure.add_subplot(111)
-
-        # Intégration du graphique dans CustomTkinter
-        self.canvas = FigureCanvasTkAgg(self.figure, master=self)
-        self.canvas.get_tk_widget().pack(fill="both", expand=True)
-
         # DataHandler
         self.handler = handler
 
+        # Création de la figure.
+        self.figure = Figure(figsize=(7, 4), dpi=100)
+
+        # Création des axes du graphique.
+        self.ax = self.figure.add_subplot(111)
+
+        # Intégration du graphique dans CustomTkinter.
+        self.canvas = FigureCanvasTkAgg(self.figure, master=self)
+        self.canvas.get_tk_widget().pack(fill="both", expand=True)
+
+        # Message de départ.
+        self.afficher_message("Chargez un fichier CSV")
+
     def create_graph(self,pivot_df):
-        #pour enlever l'ancien graphique
+        # Pour enlever l'ancien graphique.
         self.ax.clear()
 
-        #créer le graphe à bar
+        # Créer le graphe à barres.
         pivot_df.plot(kind = 'bar', ax =self.ax, width = 0.8)
+
+        # Titre des axes.
         self.ax.set_xlabel("Mois")
         self.ax.set_ylabel("Nombre total de victimes")
+
+        # La grille du graphique et la légende.
         self.ax.grid(axis='y', linestyle="--", alpha=0.7)
         self.ax.legend(loc='lower left', bbox_to_anchor=(0.5, -0.4), ncol= 2)
 
@@ -41,35 +49,24 @@ class BarMaker(ctk.CTkFrame):
         
         annee = int(choix)
 
-       #pour avoir la bonne année
+        # Pour avoir la bonne année.
         df_annee_bar = self.handler.df[self.handler.df['AN'].astype(int) == annee]
-        noms_mois = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"]
 
-        colonnes = {
-            "Nombre de morts": "NB_MORTS",
-            "Nombre de blessés graves": "NB_BLESSES_GRAVES",
-            "Nombre de blessés légers": "NB_BLESSES_LEGERS",
-            "Nombre total de victimes": "NB_VICTIMES_TOTAL",
-            "Nombre de victimes piétons": "NB_VICTIMES_PIETON",
-            "Nombre de victimes moto": "NB_VICTIMES_MOTO",
-            "Nombre de victimes vélo": "NB_VICTIMES_VELO"
-        }
-
-        #pour ajouter une colonne de mois
+        # Pour ajouter une colonne de mois.
         df_annee_bar['mois'] = pd.to_datetime(df_annee_bar["DT_ACCDN"], errors="coerce").dt.month
         data_dict = {}
 
-        # si l'option tout
+        # Si l'option tout.
         if choix2 == "Tout":
             #créer un dataframe meilleur pour un graphique à barres
-            for row, col in colonnes.items():
+            for row, col in constants.TYPE_VICTIMES.items():
                 if col in df_annee_bar.columns:
                     data_dict[row] = df_annee_bar.groupby('mois')[col].sum()
 
             
             accident_df = pd.DataFrame(data_dict)
             accident_df = accident_df.reindex(range(1, 13), fill_value=0)
-            accident_df.index = noms_mois
+            accident_df.index = constants.MOIS
 
             # Données destinées à l'exportation CSV
             self.handler.df_resultats = accident_df.reset_index(names=f"Mois de l'année {choix}")
@@ -96,11 +93,11 @@ class BarMaker(ctk.CTkFrame):
 
         else:
             #si il veut juste 1 type de victime au lieu de tout
-            serie_resultat = df_annee_bar.groupby('mois')[colonnes[choix2]].sum()
+            serie_resultat = df_annee_bar.groupby('mois')[constants.TYPE_VICTIMES[choix2]].sum()
 
             accident_df = pd.DataFrame({choix2: serie_resultat})
             accident_df = accident_df.reindex(range(1, 13), fill_value=0)
-            accident_df.index = noms_mois
+            accident_df.index = constants.MOIS
 
             # Données destinées à l'exportation CSV
             self.handler.df_resultats = accident_df.reset_index(names=f"Mois de l'année {choix}")
@@ -116,4 +113,22 @@ class BarMaker(ctk.CTkFrame):
 
         self.create_graph(accident_df)
         self.handler.graph_resultat = self.figure
+
+    def afficher_message(self, message):
+        # Effacer l'ancien graphique.
+        self.ax.clear()
+
+        # Créer le texte au millieu du graphique.
+        self.ax.text(
+            0.5,
+            0.5,
+            message,
+            fontsize=16,
+            ha='center',
+            va='center', 
+            transform=self.ax.transAxes
+        )
+
+        # Cacher le graphique vide.
+        self.ax.axis("off")
         

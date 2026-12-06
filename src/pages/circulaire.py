@@ -1,5 +1,6 @@
 import customtkinter as ctk
 import tkinter as tk
+import constants
 
 from graphes.pie_maker import PieMaker
 
@@ -18,16 +19,17 @@ class Circulaire(ctk.CTkFrame):
         self.pie_graph.place(relx=0.6, rely=0.35, anchor="center", relwidth=0.75, relheight=0.7)
 
         # Options disponibles pour le menu dropdown.
-        options_annees = ["2012","2013","2014","2015","2016","2017","2018","2019","2020","2021"]
+        options_annees = constants.get_year_list(2012, 2021)
         self.selection_annees = tk.StringVar(value = options_annees[0])
         
         # Créer bouton dropdown.
-        menuDeroulantGraphique = ctk.CTkOptionMenu(self, variable=self.selection_annees, values=options_annees, command=lambda choix: self.pie_graph.update_pie(choix, self.texte_stats), font=("Arial", 13), corner_radius=8, height=36)
-        menuDeroulantGraphique.place(relx=0.025, rely=0.09, anchor="nw", relwidth=0.2)
+        menuDeroulant_y = 0.09
+        menuDeroulantGraphique = ctk.CTkOptionMenu(self, variable=self.selection_annees, values=options_annees, command=self.actualiser_circulaire, font=("Arial", 13), corner_radius=8, height=36)
+        menuDeroulantGraphique.place(relx=0.025, rely=menuDeroulant_y, anchor="nw", relwidth=0.2)
 
         # Titre du graphique.
         TitreMenuDeroulantGraphique = ctk.CTkLabel(self, text="Année", font=("Arial", 16, "bold"), text_color="black", fg_color="transparent")
-        TitreMenuDeroulantGraphique.place(relx=0.125, rely=0.05, anchor="center")
+        TitreMenuDeroulantGraphique.place(relx=0.125, rely=menuDeroulant_y - 0.025, anchor="center")
 
         # Encadré des statistiques
         self.stats_frame = ctk.CTkFrame(self, fg_color="white", border_width=1, border_color="#D9DEE5", corner_radius=12)
@@ -41,3 +43,9 @@ class Circulaire(ctk.CTkFrame):
         self.texte_stats = ctk.CTkLabel(self.stats_frame, text="Chargez un fichier CSV", font=("Arial", 15), text_color="black", justify="left", anchor="w", wraplength=390)
         self.texte_stats.pack(fill="x", padx=15, pady=8)
 
+    def actualiser_circulaire(self, value=None):
+        # Actualiser le graphique circulaire avec les sélections
+        self.pie_graph.update_pie(
+            self.selection_annees.get(),
+            self.texte_stats
+        )

@@ -1,5 +1,7 @@
 import customtkinter as ctk
 import pandas as pd
+import constants
+
 from tkinter import messagebox
 from matplotlib.figure import Figure
 from matplotlib.ticker import AutoMinorLocator
@@ -8,6 +10,9 @@ from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 class GraphMaker(ctk.CTkFrame):
     def __init__(self, master, handler):
         super().__init__(master)
+        # DataHandler
+        self.handler = handler
+        
         # Création de la figure
         self.figure = Figure(figsize=(7, 4))
 
@@ -18,9 +23,8 @@ class GraphMaker(ctk.CTkFrame):
         self.canvas = FigureCanvasTkAgg(self.figure, master=self)
         self.canvas.get_tk_widget().pack(fill="both", expand=True)
 
-        # DataHandler
-        self.handler = handler
-        self.graphe_df = pd.DataFrame()
+        # Message de départ.
+        self.afficher_message("Chargez un fichier CSV")
 
     def create_graph(self, x, y, titre, label_y):
         # Effacer ancien graphique
@@ -56,17 +60,11 @@ class GraphMaker(ctk.CTkFrame):
         if self.handler.df.empty:
             return
 
-        #Dico d'équivalence pour les noms de colonnes du DataFrame
-        colonnes = {"Nombre de morts": "NB_MORTS","Nombre de blessés graves": "NB_BLESSES_GRAVES",
-        "Nombre de blessés légers": "NB_BLESSES_LEGERS","Nombre total de victimes": "NB_VICTIMES_TOTAL",
-        "Nombre de victimes piétons": "NB_VICTIMES_PIETON","Nombre de victimes moto": "NB_VICTIMES_MOTO",
-        "Nombre de victimes vélo": "NB_VICTIMES_VELO"}
-
         # Créer serie avec les données souhaitée pour le graphique
         if choix == "Nombre de collisions":
             resultats = self.handler.df.groupby("AN").size()
         else:
-            colonne = colonnes[choix]
+            colonne = constants.TYPE_VICTIMES[choix]
             resultats = self.handler.df.groupby("AN")[colonne].sum()
 
         # Garder les résultats pour en cas d'exportation
@@ -79,7 +77,6 @@ class GraphMaker(ctk.CTkFrame):
         total = resultats.sum()
         annee_record = resultats.idxmax()
         maximum = resultats.max()
-        noms_mois = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"]
 
         #Récupérer mois de chaque accident
         mois = pd.to_datetime(self.handler.df["DT_ACCDN"], errors="coerce").dt.month
@@ -89,8 +86,9 @@ class GraphMaker(ctk.CTkFrame):
             resultats_mois = self.handler.df.groupby(mois).size()
         else:
             resultats_mois = self.handler.df.groupby(mois)[colonne].sum()
+
         if resultats.empty:
-            messagebox.showwarning("Aucune donnée","Aucune année valide dans le fichier.")
+            messagebox.showwarning("Aucune donnée", "Aucune année valide dans le fichier.")
             return
 
         #Assigner meilleur mois et gérer le cas ou ya rien dans la variable
@@ -98,7 +96,7 @@ class GraphMaker(ctk.CTkFrame):
             mois_record = "Indisponible"
         else:
             numero_mois = int(resultats_mois.idxmax())
-            mois_record = noms_mois[numero_mois - 1]
+            mois_record = constants.MOIS[numero_mois - 1]
 
         #Créer texte pour statsbox
         texte = (f"Total : {int(total)}\n\n"
@@ -108,3 +106,21 @@ class GraphMaker(ctk.CTkFrame):
 
         texte_stats.configure(text=texte)
         self.handler.graph_resultat = self.figure
+
+    def afficher_message(self, message):
+        # Effacer l'ancien graphique.
+        self.ax.clear()
+
+        # Créer le texte au millieu du graphique.
+        self.ax.text(
+            0.5,
+            0.5,
+            message,
+            fontsize=16,
+            ha='center',
+            va='center', 
+            transform=self.ax.transAxes
+        )
+
+        # Cacher le graphique vide.
+        self.ax.axis("off")
